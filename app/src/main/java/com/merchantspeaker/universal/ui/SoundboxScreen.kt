@@ -100,6 +100,7 @@ import com.merchantspeaker.universal.data.LogLevel
 import com.merchantspeaker.universal.data.PaymentRecord
 import com.merchantspeaker.universal.data.SoundboxSettings
 import com.merchantspeaker.universal.data.VoiceGender
+import com.merchantspeaker.universal.service.OemGuideInfo
 import com.merchantspeaker.universal.ui.theme.BorderLight
 import com.merchantspeaker.universal.ui.theme.BrandBlue
 import com.merchantspeaker.universal.ui.theme.BrandBlueDark
@@ -141,6 +142,7 @@ fun SoundboxScreen(
     health: HealthState,
     settings: SoundboxSettings,
     permissions: PermissionChecklistState,
+    oemGuide: OemGuideInfo,
     merchantItems: List<MerchantUiItem>,
     records: List<PaymentRecord>,
     todayTotal: Long,
@@ -255,6 +257,7 @@ fun SoundboxScreen(
                 3 -> SettingsTab(
                     settings = settings,
                     permissions = permissions,
+                    oemGuide = oemGuide,
                     health = health,
                     onBack = { selectedTab = 0 },
                     onUpdateSettings = onUpdateSettings,
@@ -276,6 +279,7 @@ fun SoundboxScreen(
                 DiagnosticsSheetContent(
                     health = health,
                     permissions = permissions,
+                    oemGuide = oemGuide,
                     onOpenListenerSettings = onOpenListenerSettings,
                     onRequestPostNotifications = onRequestPostNotifications,
                     onRequestBatteryOptimization = onRequestBatteryOptimization,
@@ -1123,6 +1127,7 @@ private fun KeywordBadge(label: String, positive: Boolean) {
 private fun SettingsTab(
     settings: SoundboxSettings,
     permissions: PermissionChecklistState,
+    oemGuide: OemGuideInfo,
     health: HealthState,
     onBack: () -> Unit,
     onUpdateSettings: ((SoundboxSettings) -> SoundboxSettings) -> Unit,
@@ -1292,6 +1297,7 @@ private fun SettingsTab(
         item {
             AntiKillCard(
                 permissions = permissions,
+                oemGuide = oemGuide,
                 health = health,
                 onOpenListenerSettings = onOpenListenerSettings,
                 onRequestPostNotifications = onRequestPostNotifications,
@@ -1383,6 +1389,7 @@ private fun ExtraToggleRow(
 @Composable
 private fun AntiKillCard(
     permissions: PermissionChecklistState,
+    oemGuide: OemGuideInfo,
     health: HealthState,
     onOpenListenerSettings: () -> Unit,
     onRequestPostNotifications: () -> Unit,
@@ -1404,7 +1411,7 @@ private fun AntiKillCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Security, contentDescription = null, tint = BrandBlueDark, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Keandalan Anti-Mati (MIUI 14)", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(oemGuide.sectionTitle, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
                 TextButton(onClick = onOpenDiagnostics) {
                     Text("Log (${health.logs.size})", fontSize = 12.sp)
@@ -1442,8 +1449,8 @@ private fun AntiKillCard(
                     Icon(Icons.Default.BatteryChargingFull, contentDescription = null, tint = WarnAmber, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Column {
-                        Text("Autostart MIUI & Kunci Recent Apps", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                        Text("Aktifkan Mulai Otomatis & gembok di Recent Apps.", fontSize = 11.sp, color = TextSecondary)
+                        Text(oemGuide.actionTitle, fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                        Text(oemGuide.actionSubtitle, fontSize = 11.sp, color = TextSecondary)
                     }
                 }
                 OutlinedButton(
@@ -1502,6 +1509,7 @@ private fun ChecklistItemRow(
 private fun DiagnosticsSheetContent(
     health: HealthState,
     permissions: PermissionChecklistState,
+    oemGuide: OemGuideInfo,
     onOpenListenerSettings: () -> Unit,
     onRequestPostNotifications: () -> Unit,
     onRequestBatteryOptimization: () -> Unit,
@@ -1541,6 +1549,7 @@ private fun DiagnosticsSheetContent(
         item {
             AntiKillCard(
                 permissions = permissions,
+                oemGuide = oemGuide,
                 health = health,
                 onOpenListenerSettings = onOpenListenerSettings,
                 onRequestPostNotifications = onRequestPostNotifications,

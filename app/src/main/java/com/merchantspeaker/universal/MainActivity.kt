@@ -2,7 +2,6 @@ package com.merchantspeaker.universal
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -27,6 +26,7 @@ import com.merchantspeaker.universal.data.ServiceHealthMonitor
 import com.merchantspeaker.universal.data.SettingsRepository
 import com.merchantspeaker.universal.data.TransactionRepository
 import com.merchantspeaker.universal.data.VoiceGender
+import com.merchantspeaker.universal.service.DeviceOptimizationHelper
 import com.merchantspeaker.universal.service.ServiceUtils
 import com.merchantspeaker.universal.service.SoundboxForegroundService
 import com.merchantspeaker.universal.service.UniversalNotificationListener
@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
                     health = health,
                     settings = settings,
                     permissions = permissionState,
+                    oemGuide = DeviceOptimizationHelper.getGuideInfo(),
                     merchantItems = merchantItems,
                     records = records,
                     todayTotal = todayTotal,
@@ -100,7 +101,7 @@ class MainActivity : ComponentActivity() {
                     onOpenListenerSettings = { openNotificationListenerSettings() },
                     onRequestPostNotifications = { requestPostNotifications() },
                     onRequestBatteryOptimization = { requestIgnoreBatteryOptimization() },
-                    onOpenMiuiAutostart = { openMiuiAutostartSettings() },
+                    onOpenMiuiAutostart = { DeviceOptimizationHelper.openOemBackgroundSettings(this) },
                     onToggleMerchant = { id, enabled ->
                         SettingsRepository.toggleMerchant(id, enabled)
                         if (ServiceHealthMonitor.state.value.isForegroundRunning) {
@@ -295,31 +296,6 @@ class MainActivity : ComponentActivity() {
                 openAppDetailsSettings()
             }
         }
-    }
-
-    private fun openMiuiAutostartSettings() {
-        val miuiIntents = listOf(
-            Intent().setComponent(
-                ComponentName(
-                    "com.miui.securitycenter",
-                    "com.miui.permcenter.autostart.AutoStartManagementActivity"
-                )
-            ),
-            Intent().setComponent(
-                ComponentName(
-                    "com.miui.securitycenter",
-                    "com.miui.powercenter.PowerSettings"
-                )
-            )
-        )
-        for (intent in miuiIntents) {
-            try {
-                startActivity(intent)
-                return
-            } catch (_: Exception) {
-            }
-        }
-        openAppDetailsSettings()
     }
 
     private fun openAppDetailsSettings() {
